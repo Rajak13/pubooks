@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import SubscribeButton from "@/components/SubscribeModal";
@@ -144,7 +145,7 @@ function getParagraphs(content: string | null): string[] {
     .slice(0, 3);
 }
 
-export default async function Home() {
+async function HomeContent() {
   const { reviews, isSample } = await getPublishedReviews();
   const latestReview = reviews[0] ?? null;
   const archiveReviews = reviews.slice(1);
@@ -379,5 +380,20 @@ export default async function Home() {
         </footer>
       </section>
     </div>
+  );
+}
+
+export default function Home() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-background md:grid md:grid-cols-12">
+          <div className="bg-accent md:col-span-7" />
+          <div className="bg-panel-dark md:col-span-5" />
+        </div>
+      }
+    >
+      <HomeContent />
+    </Suspense>
   );
 }
