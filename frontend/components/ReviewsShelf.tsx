@@ -29,6 +29,7 @@ export default function ReviewsShelf({
   isSample,
 }: ReviewsShelfProps) {
   const [page, setPage] = useState(1);
+  const [failedCovers, setFailedCovers] = useState<Record<string, boolean>>({});
 
   const totalPages = Math.max(1, Math.ceil(reviews.length / ITEMS_PER_PAGE));
   const currentPage = Math.min(page, totalPages);
@@ -60,10 +61,16 @@ export default function ReviewsShelf({
               className="group block"
             >
               <div className="aspect-[2/3] w-full overflow-hidden bg-panel-dark shadow-sm transition-transform duration-300 group-hover:-translate-y-1">
-                {review.book_cover_url ? (
+                {review.book_cover_url && !failedCovers[review.review_id] ? (
                   <img
                     src={review.book_cover_url}
                     alt={review.book_title || review.title}
+                    onError={() =>
+                      setFailedCovers((prev) => ({
+                        ...prev,
+                        [review.review_id]: true,
+                      }))
+                    }
                     className="h-full w-full object-cover"
                   />
                 ) : (

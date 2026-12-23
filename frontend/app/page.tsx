@@ -4,6 +4,7 @@ import Link from "next/link";
 import SubscribeButton from "@/components/SubscribeModal";
 import BookOrbitRibbon from "@/components/BookOrbitRibbon";
 import ReviewsShelf, { ShelfReview } from "@/components/ReviewsShelf";
+import CopyrightYear from "@/components/CopyrightYear";
 
 type Review = ShelfReview;
 
@@ -340,12 +341,24 @@ async function HomeContent() {
                 <h3 className="mt-1 font-serif text-3xl font-bold leading-none text-white lg:text-4xl">
                   {latestReview.title}
                 </h3>
-                <Link
-                  href={`/reviews/${latestReview.slug}`}
-                  className="mt-4 inline-flex items-center justify-center whitespace-nowrap rounded-full border border-white/70 px-5 py-1.5 text-xs font-medium text-white transition hover:border-accent hover:bg-accent lg:text-sm"
-                >
-                  Read full review
-                </Link>
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                  <Link
+                    href={`/reviews/${latestReview.slug}`}
+                    className="inline-flex items-center justify-center whitespace-nowrap rounded-full border border-white/70 px-5 py-1.5 text-xs font-medium text-white transition hover:border-accent hover:bg-accent lg:text-sm"
+                  >
+                    Read full review
+                  </Link>
+                  <a
+                    href={`https://www.amazon.com/s?k=${encodeURIComponent(
+                      `${latestReview.book_title || latestReview.title} ${latestReview.book_author || ""}`.trim(),
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-accent px-4 py-1.5 text-xs font-medium text-white transition hover:bg-white hover:text-foreground lg:text-sm"
+                  >
+                    Buy now ↗
+                  </a>
+                </div>
               </div>
 
               <div className="space-y-3 sm:col-span-7">
@@ -375,7 +388,7 @@ async function HomeContent() {
         />
 
         <footer className="mt-12 border-t border-black/10 pt-4 font-mono text-[11px] text-black/55">
-          © {new Date().getFullYear()} Abdul Razzaq Ansari · pubooks. All rights
+          © <CopyrightYear /> Abdul Razzaq Ansari · pubooks. All rights
           reserved.
         </footer>
       </section>
