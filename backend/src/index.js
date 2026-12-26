@@ -9,6 +9,7 @@ import reviewRoutes from "./routes/reviews.js";
 import subRoutes from "./routes/subscribers.js";
 
 const app = express();
+app.set("trust proxy", 1);
 const PORT = process.env.PORT || 4000;
 app.use(express.json());
 app.use(cookieParser());

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, FormEvent, ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 interface SubscribeButtonProps {
   label?: ReactNode;
@@ -65,13 +66,15 @@ export default function SubscribeButton({
         {label}
       </button>
 
-      {open && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="subscribe-modal-title"
-        >
+      {open &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="subscribe-modal-title"
+          >
           <div className="w-full max-w-md rounded-2xl border border-black/10 bg-background p-6 font-sans text-foreground shadow-xl">
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -160,8 +163,9 @@ export default function SubscribeButton({
               </div>
             </form>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body,
+        )}
     </>
   );
 }

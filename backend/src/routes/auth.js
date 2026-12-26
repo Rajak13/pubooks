@@ -38,11 +38,12 @@ router.post("/login", async(req, res) => {
         }
 
         const token = generateToken(user);
+        const isProd = process.env.NODE_ENV === "production";
 
         res.cookie("token", token, {
             httpOnly: true,
-            sameSite: "lax",
-            secure: process.env.NODE_ENV === "production",
+            sameSite: isProd ? "none" : "lax",
+            secure: isProd,
             maxAge: 60 * 60 * 1000,
         });
         return res.status(200).json({
@@ -60,7 +61,12 @@ router.get("/me", authMiddleware, (req, res) => {
 });
 
 router.post("/logout", (req, res) => {
-    res.clearCookie("token");
+    const isProd = process.env.NODE_ENV === "production";
+    res.clearCookie("token", {
+        httpOnly: true,
+        sameSite: isProd ? "none" : "lax",
+        secure: isProd,
+    });
     res.json({ message: "Logged out successfully" });
 });
 

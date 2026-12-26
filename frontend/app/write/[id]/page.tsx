@@ -42,7 +42,10 @@ function extractChapters(html: string): ChapterItem[] {
 }
 
 function getWordCount(html: string): number {
-  const plain = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  const plain = html
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
   if (!plain) return 0;
   return plain.split(" ").length;
 }
@@ -56,6 +59,7 @@ function WriteContent() {
   const [content, setContent] = useState("");
   const [status, setStatus] = useState("DRAFT");
   const [previewMode, setPreviewMode] = useState(false);
+  const [chaptersOpenMobile, setChaptersOpenMobile] = useState(false);
   const [bookInfo, setBookInfo] = useState<{
     title: string;
     author: string;
@@ -284,12 +288,19 @@ function WriteContent() {
             </div>
           )}
 
-          {/* Chapters Section */}
-          <div className="mt-6">
+          {/* Chapters Section (collapsible on mobile/tablet, always open on desktop) */}
+          <div className="mt-5 lg:mt-6">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-serif text-lg font-bold text-white">
-                Chapters
-              </h3>
+              <button
+                type="button"
+                onClick={() => setChaptersOpenMobile((prev) => !prev)}
+                className="flex cursor-pointer items-center gap-2 font-serif text-lg font-bold text-white lg:cursor-default"
+              >
+                <span>Chapters ({chapters.length})</span>
+                <span className="font-mono text-xs text-white/60 lg:hidden">
+                  {chaptersOpenMobile ? "▲" : "▼"}
+                </span>
+              </button>
               <button
                 type="button"
                 onClick={handleAddChapter}
@@ -299,7 +310,11 @@ function WriteContent() {
               </button>
             </div>
 
-            <div className="mt-4 space-y-2.5">
+            <div
+              className={`mt-4 space-y-2.5 ${
+                chaptersOpenMobile ? "block" : "hidden lg:block"
+              }`}
+            >
               {chapters.length === 0 ? (
                 <p className="rounded-xl border border-dashed border-white/20 p-4 text-xs leading-relaxed text-white/60">
                   No chapters yet. Click{" "}
@@ -331,7 +346,7 @@ function WriteContent() {
         </div>
 
         <p className="mt-8 hidden border-t border-white/10 pt-4 font-mono text-[11px] text-white/45 lg:block">
-          Auto-saves locally and to Postgres as you write.
+          Auto-saves as you write
         </p>
       </aside>
 
@@ -425,9 +440,7 @@ function WriteContent() {
               </button>
               <button
                 type="button"
-                onClick={() =>
-                  editor?.chain().focus().toggleBlockquote().run()
-                }
+                onClick={() => editor?.chain().focus().toggleBlockquote().run()}
                 className={`cursor-pointer rounded-full px-2.5 py-1 text-xs transition ${
                   editor?.isActive("blockquote")
                     ? "bg-accent text-white"
@@ -438,9 +451,7 @@ function WriteContent() {
               </button>
               <button
                 type="button"
-                onClick={() =>
-                  editor?.chain().focus().toggleBulletList().run()
-                }
+                onClick={() => editor?.chain().focus().toggleBulletList().run()}
                 className={`cursor-pointer rounded-full px-2.5 py-1 text-xs transition ${
                   editor?.isActive("bulletList")
                     ? "bg-accent text-white"

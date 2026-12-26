@@ -60,6 +60,11 @@ export default function Dashboard() {
     setEditCoverUrl(book.cover_url || "");
     setEditIsbn(book.isbn || "");
     setEditMessage("");
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      document
+        .getElementById("book-details")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   };
 
   useEffect(() => {
@@ -462,7 +467,10 @@ export default function Dashboard() {
       </main>
 
       {/* RIGHT PANEL: Always Book Details (never Add Book) */}
-      <aside className="border-t border-black/10 bg-panel-dark px-6 py-8 pb-28 text-white sm:px-8 lg:sticky lg:top-0 lg:col-span-4 lg:h-screen lg:overflow-y-auto lg:border-l lg:border-t-0 lg:pb-24">
+      <aside
+        id="book-details"
+        className="border-t border-black/10 bg-panel-dark px-6 py-8 pb-28 text-white sm:px-8 lg:sticky lg:top-0 lg:col-span-4 lg:h-screen lg:overflow-y-auto lg:border-l lg:border-t-0 lg:pb-24"
+      >
         <div className="flex items-center justify-between">
           <h2 className="font-serif text-xl font-bold text-white">
             Book details
