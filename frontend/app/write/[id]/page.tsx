@@ -86,9 +86,8 @@ function WriteContent() {
 
   useEffect(() => {
     async function LoadWrite() {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
       try {
-        const res = await fetch(`${apiUrl}/auth/me`, {
+        const res = await fetch("/api/auth/me", {
           method: "GET",
           credentials: "include",
         });
@@ -98,7 +97,7 @@ function WriteContent() {
           return;
         }
 
-        const reviews = await fetch(`${apiUrl}/reviews/manage/${id}`, {
+        const reviews = await fetch(`/api/reviews/manage/${id}`, {
           method: "GET",
           credentials: "include",
         });
@@ -154,9 +153,8 @@ function WriteContent() {
 
   const SaveReviews = useCallback(async () => {
     setSaveStatus("Saving...");
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
     try {
-      const res = await fetch(`${apiUrl}/reviews/${id}`, {
+      const res = await fetch(`/api/reviews/${id}`, {
         method: "PATCH",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -195,10 +193,9 @@ function WriteContent() {
 
   const PostReviews = async () => {
     await SaveReviews();
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
     try {
-      const res = await fetch(`${apiUrl}/reviews/${id}/publish`, {
+      const res = await fetch(`/api/reviews/${id}/publish`, {
         method: "POST",
         credentials: "include",
       });

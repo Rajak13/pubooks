@@ -69,9 +69,8 @@ export default function Dashboard() {
 
   useEffect(() => {
     async function loadDashboard() {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
       try {
-        const res = await fetch(`${apiUrl}/auth/me`, {
+        const res = await fetch("/api/auth/me", {
           method: "GET",
           credentials: "include",
         });
@@ -81,11 +80,11 @@ export default function Dashboard() {
           return;
         }
         setAuthorized(true);
-        const booksRes = await fetch(`${apiUrl}/auth/books`, {
+        const booksRes = await fetch("/api/auth/books", {
           method: "GET",
           credentials: "include",
         });
-        const reviewsRes = await fetch(`${apiUrl}/reviews/manage`, {
+        const reviewsRes = await fetch("/api/reviews/manage", {
           method: "GET",
           credentials: "include",
         });
@@ -114,10 +113,10 @@ export default function Dashboard() {
   }, [router]);
 
   const handleLogout = async () => {
-    await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"}/auth/logout`,
-      { method: "POST", credentials: "include" },
-    );
+    await fetch("/api/auth/logout", {
+      method: "POST",
+      credentials: "include",
+    });
 
     router.push("/");
   };
@@ -163,10 +162,8 @@ export default function Dashboard() {
     e.preventDefault();
     setBookError("");
 
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"}/auth/books`,
-      {
-        method: "POST",
+    const res = await fetch("/api/auth/books", {
+      method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
@@ -197,10 +194,8 @@ export default function Dashboard() {
     if (!selectedBook) return;
     setEditMessage("");
 
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"}/auth/books/${selectedBook.book_id}`,
-      {
-        method: "PATCH",
+    const res = await fetch(`/api/auth/books/${selectedBook.book_id}`, {
+      method: "PATCH",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
@@ -230,10 +225,8 @@ export default function Dashboard() {
   const handleStartReview = async (book: Book) => {
     const slug = makeSlug(book.title);
 
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"}/reviews`,
-      {
-        method: "POST",
+    const res = await fetch("/api/reviews", {
+      method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
@@ -254,13 +247,10 @@ export default function Dashboard() {
   const handleDeleteBook = async (book: Book) => {
     if (!window.confirm(`Delete "${book.title}" and all its reviews?`)) return;
 
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"}/auth/books/${book.book_id}`,
-      {
-        method: "DELETE",
-        credentials: "include",
-      },
-    );
+    const res = await fetch(`/api/auth/books/${book.book_id}`, {
+      method: "DELETE",
+      credentials: "include",
+    });
 
     if (res.ok) {
       const remainingBooks = books.filter((b) => b.book_id !== book.book_id);
@@ -279,13 +269,10 @@ export default function Dashboard() {
   const handleDeleteReview = async (review: Review) => {
     if (!window.confirm(`Delete review "${review.title}"?`)) return;
 
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"}/reviews/${review.review_id}`,
-      {
-        method: "DELETE",
-        credentials: "include",
-      },
-    );
+    const res = await fetch(`/api/reviews/${review.review_id}`, {
+      method: "DELETE",
+      credentials: "include",
+    });
 
     if (res.ok) {
       setReviews((prev) =>
