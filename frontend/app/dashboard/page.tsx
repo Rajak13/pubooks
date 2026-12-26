@@ -251,6 +251,50 @@ export default function Dashboard() {
     }
   };
 
+  const handleDeleteBook = async (book: Book) => {
+    if (!window.confirm(`Delete "${book.title}" and all its reviews?`)) return;
+
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"}/auth/books/${book.book_id}`,
+      {
+        method: "DELETE",
+        credentials: "include",
+      },
+    );
+
+    if (res.ok) {
+      const remainingBooks = books.filter((b) => b.book_id !== book.book_id);
+      setBooks(remainingBooks);
+      setReviews((prev) => prev.filter((r) => r.book_id !== book.book_id));
+      if (selectedBook?.book_id === book.book_id) {
+        if (remainingBooks.length > 0) {
+          selectBook(remainingBooks[0]);
+        } else {
+          setSelectedBook(null);
+        }
+      }
+    }
+  };
+
+  const handleDeleteReview = async (review: Review) => {
+    if (!window.confirm(`Delete review "${review.title}"?`)) return;
+
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"}/reviews/${review.review_id}`,
+      {
+        method: "DELETE",
+        credentials: "include",
+      },
+    );
+
+    if (res.ok) {
+      setReviews((prev) =>
+        prev.filter((r) => r.review_id !== review.review_id),
+      );
+      localStorage.removeItem(`draft-${review.review_id}`);
+    }
+  };
+
   if (loading || !authorized) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background font-mono text-xs text-black/60">
@@ -453,12 +497,21 @@ export default function Dashboard() {
                     </p>
                   </div>
 
-                  <Link
-                    href={`/write/${review.review_id}`}
-                    className="shrink-0 rounded-full border border-foreground px-4 py-1.5 text-xs font-medium text-foreground transition hover:border-accent hover:bg-accent hover:text-white"
-                  >
-                    Edit →
-                  </Link>
+                  <div className="flex items-center gap-2">
+                    <Link
+                      href={`/write/${review.review_id}`}
+                      className="shrink-0 rounded-full border border-foreground px-4 py-1.5 text-xs font-medium text-foreground transition hover:border-accent hover:bg-accent hover:text-white"
+                    >
+                      Edit →
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteReview(review)}
+                      className="shrink-0 cursor-pointer rounded-full border border-black/20 px-3.5 py-1.5 text-xs font-medium text-black/65 transition hover:border-accent hover:bg-accent hover:text-white"
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -583,6 +636,13 @@ export default function Dashboard() {
               >
                 Buy now on Amazon ↗
               </a>
+              <button
+                type="button"
+                onClick={() => handleDeleteBook(activeBook)}
+                className="mt-1 w-full cursor-pointer rounded-full border border-white/15 px-5 py-2 text-xs font-medium text-white/60 transition hover:border-accent hover:bg-accent hover:text-white"
+              >
+                Delete book
+              </button>
             </div>
 
             {/* Collapsible Edit Book Form */}

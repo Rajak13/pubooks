@@ -152,4 +152,24 @@ router.get("/reviews", async (req, res) => {
   }
 });
 
+router.delete("/reviews/:id", authMiddleware, async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const result = await pool.query(
+      `DELETE FROM reviews WHERE review_id = $1 RETURNING *`,
+      [id],
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ message: "Review not found" });
+    }
+
+    return res.status(200).json({ message: "Review deleted successfully" });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Internal Server Error" });
+  }
+});
+
 export default router;
