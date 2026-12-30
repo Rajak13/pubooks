@@ -10,6 +10,7 @@ interface PublicReview {
   slug: string;
   title: string;
   content: string | null;
+  rating?: string | number | null;
   published_at: string | null;
   book_title?: string;
   book_author?: string;
@@ -126,6 +127,9 @@ async function ReviewContent({
                 </div>
               )}
             </div>
+            <p className="mt-3 font-mono text-xs text-accent">
+              {review.rating ? `Rating: ${review.rating} / 5` : "No rating yet"}
+            </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-2.5">
               <a
