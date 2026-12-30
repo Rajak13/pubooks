@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -17,6 +18,66 @@ interface PublicReview {
   book_cover_url?: string | null;
 }
 
+async function getReviewBySlug(slug: string): Promise<PublicReview | null> {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+  try {
+    const res = await fetch(`${apiUrl}/reviews/${slug}`, {
+      method: "GET",
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data.review ?? null;
+  } catch (err) {
+    console.error("Failed to get review", err);
+    return null;
+  }
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const review = await getReviewBySlug(slug);
+
+  if (!review) {
+    return {
+      title: "Review not found | pubooks",
+    };
+  }
+
+  const plain = (review.content || "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const description =
+    plain.length > 155
+      ? `${plain.slice(0, 152).trimEnd()}...`
+      : plain ||
+        `Book review of ${review.book_title || review.title} on pubooks.`;
+
+  const images = review.book_cover_url ? [review.book_cover_url] : [];
+
+  return {
+    title: `${review.title} | pubooks`,
+    description,
+    openGraph: {
+      title: `${review.title} — Book Review`,
+      description,
+      type: "article",
+      images,
+    },
+    twitter: {
+      card: images.length > 0 ? "summary_large_image" : "summary",
+      title: `${review.title} | pubooks`,
+      description,
+      images,
+    },
+  };
+}
+
 function getReadingStats(html: string | null) {
   const plain = (html || "")
     .replace(/<[^>]+>/g, " ")
@@ -33,23 +94,7 @@ async function ReviewContent({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
-
-  let review: PublicReview | null = null;
-
-  try {
-    const res = await fetch(`${apiUrl}/reviews/${slug}`, {
-      method: "GET",
-      cache: "no-store",
-    });
-
-    if (res.ok) {
-      const data = await res.json();
-      review = data.review ?? null;
-    }
-  } catch (err) {
-    console.error("Failed to get review", err);
-  }
+  const review = await getReviewBySlug(slug);
 
   if (!review) {
     notFound();

@@ -31,6 +31,11 @@ export const metadata: Metadata = {
   title: "pubooks | Book reviews by Abdul Razzaq Ansari",
   description:
     "Notes and full reviews on books read by Abdul Razzaq Ansari.",
+  icons: {
+    icon: [{ url: "/logo.svg", type: "image/svg+xml" }],
+    shortcut: "/logo.svg",
+    apple: "/logo.svg",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
