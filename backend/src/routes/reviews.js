@@ -28,13 +28,22 @@ router.post("/reviews", authMiddleware, async (req, res) => {
   }
 });
 router.patch("/reviews/:id", authMiddleware, async (req, res) => {
-  const { title, slug, content } = req.body;
+  const { title, slug, content, rating } = req.body;
   const { id } = req.params;
+
+  const numRating = Number(rating);
+  if (
+    rating !== undefined &&
+    rating !== null &&
+    (Number.isNaN(numRating) || numRating < 0 || numRating > 5)
+  ) {
+    return res.status(400).json({ message: "Invalid rating" });
+  }
 
   try {
     const result = await pool.query(
-      `UPDATE reviews SET title=$1, slug=$2, content=$3, updated_at=NOW() WHERE review_id=$4 RETURNING *`,
-      [title, slug, content, id],
+      `UPDATE reviews SET title=$1, slug=$2, content=$3, rating = COALESCE($4, rating), updated_at=NOW() WHERE review_id=$5 RETURNING *`,
+      [title, slug, content, rating !== undefined ? rating : null, id],
     );
     const updatedReview = result.rows[0];
     if (result.rows.length === 0) {

@@ -58,6 +58,7 @@ function WriteContent() {
   const [slug, setSlug] = useState("");
   const [content, setContent] = useState("");
   const [status, setStatus] = useState("DRAFT");
+  const [rating, setRating] = useState("");
   const [previewMode, setPreviewMode] = useState(false);
   const [chaptersOpenMobile, setChaptersOpenMobile] = useState(false);
   const [bookInfo, setBookInfo] = useState<{
@@ -112,6 +113,7 @@ function WriteContent() {
 
         let initialTitle = r.title || "";
         let initialContent = r.content || "";
+        let initialRating = r.rating != null ? String(r.rating) : "";
 
         const localRaw = localStorage.getItem(`draft-${id}`);
         if (localRaw) {
@@ -120,6 +122,7 @@ function WriteContent() {
             if (localDraft.content && localDraft.content !== initialContent) {
               initialTitle = localDraft.title || initialTitle;
               initialContent = localDraft.content;
+              initialRating = localDraft.rating || initialRating;
             }
           } catch {
             // ignore malformed local draft
@@ -130,6 +133,7 @@ function WriteContent() {
         setSlug(r.slug);
         setContent(initialContent);
         setStatus(r.status || "DRAFT");
+        setRating(initialRating);
         setBookInfo({
           title: r.book_title,
           author: r.book_author,
@@ -162,6 +166,7 @@ function WriteContent() {
           title,
           slug,
           content,
+          rating: rating !== "" ? Number(rating) : null,
         }),
       });
       await res.json();
@@ -173,14 +178,14 @@ function WriteContent() {
       setSaveStatus("Failed to save");
       console.error("Failed to save review", err);
     }
-  }, [id, title, slug, content]);
+  }, [id, title, slug, content, rating]);
 
   useEffect(() => {
     if (loading || !hasLoadedRef.current) return;
 
     localStorage.setItem(
       `draft-${id}`,
-      JSON.stringify({ title, content, updatedAt: Date.now() }),
+      JSON.stringify({ title, content, rating, updatedAt: Date.now() }),
     );
     setSaveStatus("Unsaved...");
 
@@ -189,7 +194,7 @@ function WriteContent() {
     }, 1500);
 
     return () => clearTimeout(timer);
-  }, [id, title, content, loading, SaveReviews]);
+  }, [id, title, content, rating, loading, SaveReviews]);
 
   const PostReviews = async () => {
     await SaveReviews();
@@ -278,6 +283,16 @@ function WriteContent() {
                 <h2 className="mt-0.5 truncate font-serif text-xl font-bold text-white">
                   {bookInfo.title}
                 </h2>
+                <input
+                  className="mt-2 w-28 rounded-lg border border-white/20 bg-white/5 px-2.5 py-1 font-mono text-xs text-white outline-none focus:border-accent"
+                  type="number"
+                  min="0"
+                  max="5"
+                  step="0.1"
+                  placeholder="Rating(0-5)"
+                  value={rating}
+                  onChange={(e) => setRating(e.target.value)}
+                />
                 <p className="truncate text-xs text-white/65">
                   {bookInfo.author}
                 </p>
