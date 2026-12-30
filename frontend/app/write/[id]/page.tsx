@@ -496,6 +496,16 @@ function WriteContent() {
               >
                 Image
               </button>
+              <button
+                type="button"
+                title="Everything above this line is used for the home page preview (up to ~70 words)"
+                onClick={() =>
+                  editor?.chain().focus().setHorizontalRule().run()
+                }
+                className="cursor-pointer rounded-full px-2.5 py-1 font-mono text-[11px] text-accent transition hover:bg-white/10"
+              >
+                Preview break
+              </button>
             </div>
           </div>
         )}

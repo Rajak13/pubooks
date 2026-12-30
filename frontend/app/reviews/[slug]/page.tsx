@@ -68,15 +68,15 @@ async function ReviewContent({
     : "Published";
 
   return (
-    <div className="min-h-screen bg-[#f5f4f0] text-foreground">
+    <div className="min-h-screen bg-white text-foreground">
       {/* Main Swiss-Grid Split Frame */}
-      <div className="grid min-h-screen lg:grid-cols-12 lg:divide-x lg:divide-black/15">
-        {/* LEFT COLUMN: Brand anchor, Book Cover, CTAs, and 3-column Metadata Strip */}
-        <aside className="flex flex-col justify-between border-b border-black/15 px-5 py-6 sm:px-8 lg:sticky lg:top-0 lg:col-span-5 lg:h-screen lg:border-b-0 lg:px-10 lg:py-8">
+      <div className="grid min-h-screen lg:grid-cols-12">
+        {/* LEFT COLUMN: Dark Ink Brand anchor, Book Cover, CTAs, and 3-column Metadata Strip */}
+        <aside className="flex flex-col justify-between bg-panel-dark px-5 py-6 text-white sm:px-8 lg:sticky lg:top-0 lg:col-span-5 lg:h-screen lg:px-10 lg:py-8">
           {/* Top-left Brand */}
           <div className="flex items-center justify-between gap-4">
             <Link href="/" className="flex items-center gap-2.5">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white p-1 shadow-xs">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white p-1">
                 <Image
                   src="/logo.svg"
                   alt="pubooks logo"
@@ -86,14 +86,14 @@ async function ReviewContent({
                   priority
                 />
               </span>
-              <span className="font-display text-base font-bold tracking-tight">
+              <span className="font-display text-base font-bold tracking-tight text-white">
                 pubooks
               </span>
             </Link>
 
             <Link
               href="/"
-              className="font-mono text-xs text-black/60 transition hover:text-accent"
+              className="font-mono text-xs text-white/65 transition hover:text-accent"
             >
               ← Back to shelf
             </Link>
@@ -101,7 +101,7 @@ async function ReviewContent({
 
           {/* Center-left Book Cover + Sharp Rectangular Action Buttons */}
           <div className="my-8 lg:my-0">
-            <div className="w-40 overflow-hidden bg-panel-dark shadow-lg sm:w-44 lg:w-48">
+            <div className="w-40 overflow-hidden border border-white/15 bg-panel-dark shadow-2xl sm:w-44 lg:w-48">
               {review.book_cover_url ? (
                 <img
                   src={review.book_cover_url}
@@ -132,48 +132,48 @@ async function ReviewContent({
                 href={amazonUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 bg-foreground px-4 py-2 text-xs font-medium text-white transition hover:bg-accent"
+                className="inline-flex items-center gap-1.5 bg-white px-4 py-2 text-xs font-semibold text-foreground transition hover:bg-accent hover:text-white"
               >
                 Buy on Amazon ↗
               </a>
               <SubscribeButton
                 label="Get notified ↗"
-                className="inline-flex cursor-pointer items-center gap-1.5 bg-black/10 px-4 py-2 text-xs font-medium text-foreground transition hover:bg-black/20"
+                className="inline-flex cursor-pointer items-center gap-1.5 border border-white/30 px-4 py-2 text-xs font-medium text-white transition hover:border-accent hover:bg-accent"
               />
             </div>
 
-            <p className="mt-4 max-w-sm text-xs leading-relaxed text-black/65">
+            <p className="mt-4 max-w-sm text-xs leading-relaxed text-white/70">
               Written chapter by chapter by{" "}
-              <span className="font-semibold text-foreground">
+              <span className="font-semibold text-white">
                 Abdul Razzaq Ansari
               </span>{" "}
               while reading{" "}
-              <span className="font-semibold text-foreground">
+              <span className="font-semibold text-white">
                 {review.book_title || review.title}
               </span>
               .
             </p>
           </div>
 
-          {/* Bottom-left 3-Column Metrics Strip (mirrors reference's bottom-left row) */}
-          <div className="grid grid-cols-3 gap-4 border-t border-black/15 pt-5">
+          {/* Bottom-left 3-Column Metrics Strip */}
+          <div className="grid grid-cols-3 gap-4 border-t border-white/15 pt-5">
             <div>
-              <p className="font-serif text-xl font-bold text-foreground sm:text-2xl">
+              <p className="font-serif text-xl font-bold text-white sm:text-2xl">
                 {minutes} min
               </p>
-              <p className="mt-0.5 text-[11px] text-black/55">Read time</p>
+              <p className="mt-0.5 text-[11px] text-white/55">Read time</p>
             </div>
             <div>
-              <p className="font-serif text-xl font-bold text-foreground sm:text-2xl">
+              <p className="font-serif text-xl font-bold text-white sm:text-2xl">
                 {words}
               </p>
-              <p className="mt-0.5 text-[11px] text-black/55">Words</p>
+              <p className="mt-0.5 text-[11px] text-white/55">Words</p>
             </div>
             <div>
-              <p className="font-serif text-lg font-bold text-foreground sm:text-xl">
+              <p className="font-serif text-lg font-bold text-white sm:text-xl">
                 {publishedLabel}
               </p>
-              <p className="mt-0.5 text-[11px] text-black/55">Published</p>
+              <p className="mt-0.5 text-[11px] text-white/55">Published</p>
             </div>
           </div>
         </aside>

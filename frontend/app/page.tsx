@@ -138,12 +138,42 @@ async function getPublishedReviews(): Promise<{
 
 function getParagraphs(content: string | null): string[] {
   if (!content) return [];
-  const plain = content.replace(/<[^>]+>/g, " ").trim();
-  return plain
-    .split(/\n\s*\n/)
-    .map((p) => p.replace(/\s+/g, " ").trim())
-    .filter(Boolean)
-    .slice(0, 3);
+  // If writer placed a Preview Break (<hr>), only preview what comes before it
+  const beforeBreak = content.split(/<hr\s*\/?>/i)[0];
+  // Extract individual <p> blocks (skip <h2> headings in the card excerpt)
+  const pMatches = Array.from(
+    beforeBreak.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi),
+  )
+    .map((m) => m[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+
+  const blocks =
+    pMatches.length > 0
+      ? pMatches
+      : beforeBreak
+          .replace(/<[^>]+>/g, " ")
+          .split(/\n\s*\n/)
+          .map((p) => p.replace(/\s+/g, " ").trim())
+          .filter(Boolean);
+
+  // Enforce max ~70 words so the featured panel never overflows
+  const MAX_WORDS = 70;
+  const result: string[] = [];
+  let count = 0;
+  for (const para of blocks.slice(0, 3)) {
+    const words = para.split(" ");
+    if (count + words.length <= MAX_WORDS) {
+      result.push(para);
+      count += words.length;
+    } else {
+      const remaining = MAX_WORDS - count;
+      if (remaining > 8) {
+        result.push(`${words.slice(0, remaining).join(" ")}...`);
+      }
+      break;
+    }
+  }
+  return result;
 }
 
 async function HomeContent() {
